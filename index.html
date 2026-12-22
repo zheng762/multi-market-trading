@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多市场智能交易终端</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#eef2ff;font-family:Arial,sans-serif;padding:18px}
+h1{font-size:25px;margin:12px 0}
+.sub{color:#8e9bb8;font-size:13px}
+.tabs{display:flex;gap:8px;margin:22px 0}
+button{border:0;border-radius:10px;padding:12px;background:#202b43;color:white;font-size:14px}
+button.active{background:#2563eb}
+.card{background:#151e32;border:1px solid #293653;border-radius:16px;padding:17px;margin:13px 0}
+label{display:block;color:#9eabc5;font-size:13px;margin:12px 0 6px}
+input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #34415d;background:#0c1426;color:white;font-size:16px}
+.action{width:100%;background:#2563eb;margin-top:18px;font-weight:bold}
+.result{font-size:23px;font-weight:bold;margin:12px 0}
+.muted{color:#9eabc5;font-size:13px;line-height:1.7}
+.green{color:#35d49a}.red{color:#ff7373}.yellow{color:#f5c45e}
+</style>
+</head>
+<body>
+<h1>多市场智能交易终端</h1>
+<div class="sub">MULTI-MARKET INTELLIGENT TRADING SYSTEM</div>
+
+<div class="tabs">
+<button class="active" onclick="market('A股',this)">A股</button>
+<button onclick="market('期货',this)">期货</button>
+<button onclick="market('加密货币',this)">加密货币</button>
+</div>
+
+<div class="card">
+<div class="muted">当前分析市场</div>
+<div class="result" id="market">A股</div>
+<label>交易品种 / 股票代码</label>
+<input id="symbol" placeholder="例如：600519 / BTCUSDT">
+<label>当前价格</label>
+<input id="price" type="number" placeholder="输入当前价格">
+<label>EMA20</label>
+<input id="ema20" type="number" placeholder="输入EMA20">
+<label>EMA60</label>
+<input id="ema60" type="number" placeholder="输入EMA60">
+<label>当前结构</label>
+<select id="structure">
+<option value="up">高点抬高、低点抬高</option>
+<option value="down">高点降低、低点降低</option>
+<option value="range">震荡或结构不清晰</option>
+</select>
+<label>成交量变化</label>
+<select id="volume">
+<option value="up">成交量增加</option>
+<option value="down">成交量减少</option>
+<option value="same">变化不明显</option>
+</select>
+<button class="action" onclick="analyze()">开始分析</button>
+</div>
+
+<div class="card">
+<div class="muted">分析结果</div>
+<div class="result" id="direction">等待输入数据</div>
+<div id="detail" class="muted">输入行情数据后，系统将给出初步方向倾向和风险提示。</div>
+</div>
+
+<div class="card">
+<div class="muted">系统原则</div>
+<p>① 多周期结构优先</p>
+<p>② 均线只作辅助，不单独决定方向</p>
+<p>③ 成交量反映活跃度，不直接代表多空优势</p>
+<p>④ 震荡不清晰时优先观望</p>
+<p>⑤ 先确定逻辑失效位，再考虑交易</p>
+</div>
+
+<div class="sub">当前为手动录入演示版，不连接实时行情，不构成买卖信号。</div>
+
+<script>
+let currentMarket='A股';
+function market(name,btn){
+ currentMarket=name;
+ document.getElementById('market').innerText=name;
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+}
+function analyze(){
+ const p=Number(document.getElementById('price').value);
+ const e20=Number(document.getElementById('ema20').value);
+ const e60=Number(document.getElementById('ema60').value);
+ const s=document.getElementById('structure').value;
+ const v=document.getElementById('volume').value;
+ const out=document.getElementById('direction');
+ const detail=document.getElementById('detail');
+ if(!p||!e20||!e60){
+  out.innerText='数据不完整';
+  detail.innerText='请填写价格、EMA20和EMA60。';
+  return;
+ }
+ let score=0;
+ if(p>e20)score++;
+ if(e20>e60)score++;
+ if(s==='up')score+=2;
+ if(s==='down')score-=2;
+ if(v==='up')score+=0.5;
+ if(s==='range'){
+  out.innerText='震荡 / 暂时观望';
+  out.className='result yellow';
+  detail.innerText='当前结构不清晰。等待关键位置突破、收盘确认、回踩和延续，不急于交易。';
+  return;
+ }
+ if(score>=2){
+  out.innerText='偏多倾向';
+  out.className='result green';
+  detail.innerText='价格、均线和结构存在偏多因素，但这不是上涨概率。仍需观察关键压力位、突破确认和回踩表现。';
+ }else if(score<=-1){
+  out.innerText='偏空倾向';
+  out.className='result red';
+  detail.innerText='结构或均线存在偏空因素，但这不是下跌概率。仍需观察关键支撑位、跌破确认和反抽表现。';
+ }else{
+  out.innerText='多空分歧';
+  out.className='result yellow';
+  detail.innerText='多空因素不一致，建议等待新的结构确认，不为了交易而交易。';
+ }
+}
+</script>
+</body>
+</html>
